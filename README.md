@@ -47,6 +47,10 @@ DEFAULT_LANGUAGE "javascript"
 
 ## Development
 
+Pull requests are labeled from their titles and commit messages: `Update` and
+`New` add `enhancement`, `Fix` adds `bug`, and `Docs` adds `documentation`.
+Dependabot pull requests also receive `dependencies`. Labels are only added, not removed.
+
 For development environments I would suggest to switch it to
 
 ```sh
