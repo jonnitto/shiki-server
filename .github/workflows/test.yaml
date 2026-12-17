@@ -1,0 +1,41 @@
+name: Test server
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t shiki-server-test .
+
+      - name: Start server
+        run: |
+          docker run -d --name shiki-server-test \
+            -e 'CORS=*' \
+            --mount "type=bind,source=${GITHUB_WORKSPACE}/test,target=/tests,readonly" \
+            shiki-server-test
+          for attempt in {1..30}; do
+            if docker exec shiki-server-test node healthcheck.js; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Server did not become ready" >&2
+          exit 1
+
+      - name: Test HTTP API
+        run: docker exec shiki-server-test node --test /tests/server.test.mjs
+
+      - name: Show server logs on failure
+        if: failure()
+        run: docker logs shiki-server-test

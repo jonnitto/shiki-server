@@ -53,6 +53,9 @@ For development environments I would suggest to switch it to
 CORS "*"
 ```
 
+The GitHub Actions test workflow builds the Docker image, checks its health, and
+runs the HTTP API tests in `test/server.test.mjs` on pushes and pull requests.
+
 ## API
 
 | Key         | Value description                      | Required |
